@@ -1,510 +1,2092 @@
 <!doctype html>
 <html lang="it">
-<head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Data Extension Browser</title>
-	<style>
-		:root {
-			--bg-1: #f7f4ee;
-			--bg-2: #efe9dc;
-			--ink: #1f2a30;
-			--muted: #5d676d;
-			--brand: #0d7f72;
-			--brand-2: #ff9f43;
-			--card: #fffdf8;
-			--border: #d9d2c3;
-			--shadow: 0 14px 40px rgba(35, 39, 42, 0.14);
-			--radius: 18px;
-		}
-
-		* {
-			box-sizing: border-box;
-		}
-
-		body {
-			margin: 0;
-			min-height: 100vh;
-			font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-			color: var(--ink);
-			background:
-				radial-gradient(circle at 12% 18%, rgba(13, 127, 114, 0.16), transparent 48%),
-				radial-gradient(circle at 83% 8%, rgba(255, 159, 67, 0.22), transparent 38%),
-				linear-gradient(170deg, var(--bg-1), var(--bg-2));
-			padding: 26px;
-		}
-
-		.layout {
-			max-width: 1300px;
-			margin: 0 auto;
-		}
-
-		.header {
-			padding: 26px;
-			border: 1px solid var(--border);
-			border-radius: var(--radius);
-			background: linear-gradient(130deg, rgba(255, 255, 255, 0.88), rgba(255, 247, 231, 0.86));
-			backdrop-filter: blur(4px);
-			box-shadow: var(--shadow);
-		}
-
-		h1 {
-			margin: 0;
-			font-size: clamp(1.8rem, 2.8vw, 2.6rem);
-			letter-spacing: 0.02em;
-		}
-
-		.sub {
-			margin: 10px 0 0;
-			color: var(--muted);
-			font-size: 0.98rem;
-		}
-
-		.controls {
-			margin-top: 18px;
-			display: grid;
-			gap: 12px;
-			grid-template-columns: 1fr auto;
-			align-items: center;
-		}
-
-		.search {
-			width: 100%;
-			border: 1px solid var(--border);
-			border-radius: 12px;
-			padding: 12px 14px;
-			font-size: 0.98rem;
-			background: #ffffff;
-			color: var(--ink);
-			outline: none;
-			transition: border-color 0.2s ease, box-shadow 0.2s ease;
-		}
-
-		.search:focus {
-			border-color: var(--brand);
-			box-shadow: 0 0 0 3px rgba(13, 127, 114, 0.16);
-		}
-
-		button {
-			border: 0;
-			border-radius: 12px;
-			padding: 12px 16px;
-			font-size: 0.96rem;
-			font-weight: 600;
-			color: #fff;
-			background: linear-gradient(110deg, var(--brand), #0a655b);
-			cursor: pointer;
-			transition: transform 0.15s ease, filter 0.2s ease;
-		}
-
-		button:hover {
-			transform: translateY(-1px);
-			filter: brightness(1.03);
-		}
-
-		button:disabled {
-			opacity: 0.58;
-			cursor: not-allowed;
-			transform: none;
-		}
-
-		.status-row {
-			margin-top: 16px;
-			display: flex;
-			flex-wrap: wrap;
-			gap: 14px;
-			align-items: center;
-			color: var(--muted);
-			font-size: 0.94rem;
-		}
-
-		.pill {
-			padding: 6px 10px;
-			border-radius: 999px;
-			background: #f8f3e8;
-			border: 1px solid var(--border);
-			color: #3a474d;
-		}
-
-		.error {
-			margin-top: 14px;
-			padding: 12px 14px;
-			border-radius: 12px;
-			border: 1px solid #e59a94;
-			background: #ffeceb;
-			color: #99372f;
-			display: none;
-		}
-
-		.cards {
-			margin-top: 20px;
-			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-			gap: 14px;
-		}
-
-		.card {
-			background: var(--card);
-			border: 1px solid var(--border);
-			border-radius: 14px;
-			padding: 14px;
-			box-shadow: 0 8px 20px rgba(23, 29, 33, 0.08);
-			animation: reveal 0.25s ease;
-		}
-
-		.label {
-			color: var(--muted);
-			font-size: 0.78rem;
-			letter-spacing: 0.06em;
-			text-transform: uppercase;
-			margin-top: 8px;
-		}
-
-		.value {
-			margin-top: 2px;
-			font-size: 0.96rem;
-			word-break: break-word;
-		}
-
-		.pagination {
-			margin-top: 22px;
-			display: flex;
-			flex-wrap: wrap;
-			gap: 10px;
-			align-items: center;
-			justify-content: space-between;
-		}
-
-		.pagination-left,
-		.pagination-right {
-			display: flex;
-			gap: 8px;
-			align-items: center;
-		}
-
-		.muted {
-			color: var(--muted);
-			font-size: 0.9rem;
-		}
-
-		.empty {
-			margin-top: 20px;
-			border: 1px dashed var(--border);
-			border-radius: 14px;
-			padding: 22px;
-			color: var(--muted);
-			text-align: center;
-			background: rgba(255, 255, 255, 0.62);
-			display: none;
-		}
-
-		.loader {
-			display: inline-block;
-			width: 14px;
-			height: 14px;
-			border: 2px solid rgba(255, 255, 255, 0.45);
-			border-top-color: #fff;
-			border-radius: 50%;
-			animation: spin 0.8s linear infinite;
-			margin-right: 8px;
-			vertical-align: -2px;
-			visibility: hidden;
-		}
-
-		.loading .loader {
-			visibility: visible;
-		}
-
-		@keyframes spin {
-			to {
-				transform: rotate(360deg);
-			}
-		}
-
-		@keyframes reveal {
-			from {
-				opacity: 0;
-				transform: translateY(4px);
-			}
-			to {
-				opacity: 1;
-				transform: translateY(0);
-			}
-		}
-
-		@media (max-width: 680px) {
-			body {
-				padding: 16px;
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Search Inventory</title>
+		<link rel="stylesheet" href="https://mcslwyf9y0-qv5zwn5q957bnxs0q.pub.sfmc-content.com/lni0mzirsvb" />
+		<style>
+			.search-page {
+				width: min(1280px, calc(100% - 32px));
 			}
 
-			.header {
-				padding: 18px;
+			.search-request-panel,
+			.results-shell,
+			.filter-panel,
+			.pagination-panel {
+				border: 1px solid rgba(255, 255, 255, 0.14);
+				background: rgba(255, 255, 255, 0.08);
+				backdrop-filter: blur(20px);
+				-webkit-backdrop-filter: blur(20px);
+				box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+				animation: cardEnter 0.8s ease both;
 			}
 
-			.controls {
-				grid-template-columns: 1fr;
+			.search-request-panel,
+			.results-shell,
+			.pagination-panel {
+				border-radius: 24px;
 			}
 
-			.pagination {
+			.filter-panel {
+				border-radius: 18px;
+			}
+
+			.search-request-panel {
+				padding: 26px;
+				margin-bottom: 24px;
+			}
+
+			.search-request-grid {
+				display: grid;
+				grid-template-columns: minmax(0, 1.9fr) minmax(220px, 0.7fr) auto;
+				gap: 18px;
+				align-items: end;
+			}
+
+			.search-request-field {
+				display: flex;
 				flex-direction: column;
+				gap: 10px;
+			}
+
+			.search-request-field label,
+			.filter-field label {
+				font-size: 0.8rem;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: #dbeafe;
+			}
+
+			.search-request-field input,
+			.filter-field input {
+				width: 100%;
+				border: 1px solid rgba(148, 163, 184, 0.25);
+				border-radius: 14px;
+				padding: 13px 16px;
+				background: rgba(15, 23, 42, 0.72);
+				color: #f8fafc;
+				font-size: 0.96rem;
+				outline: none;
+				transition: border-color 0.2s ease, box-shadow 0.2s ease;
+			}
+
+			.search-request-field input:focus,
+			.filter-field input:focus {
+				border-color: rgba(96, 165, 250, 0.9);
+				box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+			}
+
+			.field-help {
+				color: #94a3b8;
+				font-size: 0.84rem;
+				line-height: 1.5;
+			}
+
+			.search-request-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				justify-content: flex-end;
+			}
+
+			.search-request-actions .menu-btn,
+			.search-request-actions .folder-btn {
+				margin-bottom: 0;
+			}
+
+			.search-target-toggle {
+				position: relative;
+				display: inline-flex;
+				align-items: center;
+				width: 156px;
+				height: 46px;
+				background: rgba(15, 23, 42, 0.85);
+				border: 1px solid rgba(148, 163, 184, 0.25);
+				border-radius: 999px;
+				padding: 0;
+				box-sizing: border-box;
+				user-select: none;
+			}
+
+			.search-target-toggle input {
+				position: absolute;
+				opacity: 0;
+				pointer-events: none;
+			}
+
+			.search-target-toggle .slider {
+				position: absolute;
+				top: 4px;
+				left: 4px;
+				width: 72px;
+				height: 36px;
+				border-radius: 999px;
+				background: linear-gradient(135deg, #6366f1, #818cf8);
+				transition: transform 0.2s ease;
+			}
+
+			.search-target-toggle .option {
+				position: relative;
+				z-index: 1;
+				flex: 1 1 50%;
+				text-align: center;
+				font-size: 0.82rem;
+				font-weight: 700;
+				color: #94a3b8;
+				transition: color 0.2s ease;
+			}
+
+			.search-target-toggle .option-left {
+				color: #ffffff;
+			}
+
+			.search-target-toggle input:checked ~ .slider {
+				transform: translateX(76px);
+			}
+
+			.search-target-toggle input:checked ~ .option-left {
+				color: #94a3b8;
+			}
+
+			.search-target-toggle input:checked ~ .option-right {
+				color: #ffffff;
+			}
+
+			.results-shell {
+				padding: 24px;
+			}
+
+			.filter-panel {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				gap: 16px;
+				align-items: end;
+				padding: 18px;
+				margin-bottom: 22px;
+			}
+
+			.filter-field {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+
+			.filter-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				justify-content: flex-end;
+			}
+
+			.results-meta {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				gap: 12px;
+				margin-bottom: 20px;
+				color: #cbd5e1;
+				font-size: 0.94rem;
+			}
+
+			.results-meta strong {
+				color: #ffffff;
+			}
+
+			.result-card-grid {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 18px;
+			}
+
+			.result-card {
+				position: relative;
+				overflow: hidden;
+				min-height: 220px;
+				padding: 22px;
+				border: 1px solid rgba(255, 255, 255, 0.12);
+				background: rgba(255, 255, 255, 0.06);
+				backdrop-filter: blur(18px);
+				-webkit-backdrop-filter: blur(18px);
+				border-radius: 22px;
+				box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+				animation: cardEnter 0.8s ease both;
+				transition: transform 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+			}
+
+			.result-card::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.12) 45%, transparent 72%);
+				transform: translateX(-120%);
+				transition: transform 0.65s ease;
+			}
+
+			.result-card:hover {
+				transform: translateY(-6px);
+				border-color: rgba(147, 197, 253, 0.42);
+				background: rgba(255, 255, 255, 0.1);
+			}
+
+			.result-card:hover::before {
+				transform: translateX(120%);
+			}
+
+			.result-card-top,
+			.result-card-bottom {
+				position: relative;
+				z-index: 1;
+			}
+
+			.result-card-top {
+				display: flex;
 				align-items: flex-start;
+				justify-content: space-between;
+				gap: 12px;
+				margin-bottom: 22px;
 			}
-		}
-	</style>
-</head>
-<body>
-	<main class="layout">
-		<section class="header">
-			<h1>Data Extension Records</h1>
-			<p class="sub">Carica i dati da endpoint SFMC, filtra localmente e naviga i risultati a blocchi di 500 record.</p>
 
-			<div class="controls">
-				<input id="filterInput" class="search" type="text" placeholder="Filtra per Name, CustomerKey, ClientID..." aria-label="Filtro risultati">
-				<button id="loadBtn" type="button">
-					<span class="loader"></span>
-					Carica dati
-				</button>
+			.result-index {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				min-width: 34px;
+				height: 34px;
+				padding: 0 10px;
+				border-radius: 999px;
+				background: rgba(59, 130, 246, 0.16);
+				border: 1px solid rgba(147, 197, 253, 0.24);
+				color: #bfdbfe;
+				font-size: 0.82rem;
+				font-weight: 800;
+			}
+
+			.result-target-badge {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				padding: 6px 10px;
+				border-radius: 999px;
+				background: rgba(168, 85, 247, 0.14);
+				border: 1px solid rgba(168, 85, 247, 0.32);
+				color: #d8b4fe;
+				font-size: 0.74rem;
+				font-weight: 800;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			.result-card-title {
+				position: relative;
+				z-index: 1;
+				margin-bottom: 18px;
+				color: #ffffff;
+				font-size: 1.15rem;
+				font-weight: 800;
+				line-height: 1.35;
+				word-break: break-word;
+			}
+
+			.result-card-bottom {
+				display: grid;
+				gap: 14px;
+			}
+
+			.result-detail {
+				display: grid;
+				gap: 6px;
+			}
+
+			.result-detail-label {
+				color: #93c5fd;
+				font-size: 0.75rem;
+				font-weight: 700;
+				letter-spacing: 0.09em;
+				text-transform: uppercase;
+			}
+
+			.result-detail-value {
+				color: #e2e8f0;
+				font-size: 0.94rem;
+				font-weight: 600;
+				line-height: 1.45;
+				word-break: break-word;
+			}
+
+			.result-detail-value.muted {
+				color: #94a3b8;
+				font-style: italic;
+			}
+
+			.pagination-panel {
+				margin-top: 22px;
+				padding: 18px 20px;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 14px;
+			}
+
+			.pagination-info {
+				color: #cbd5e1;
+				font-size: 0.92rem;
+			}
+
+			.pagination-actions {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+			}
+
+			.page-badge {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				min-width: 132px;
+				padding: 11px 14px;
+				border-radius: 999px;
+				border: 1px solid rgba(147, 197, 253, 0.24);
+				background: rgba(59, 130, 246, 0.12);
+				color: #dbeafe;
+				font-size: 0.85rem;
+				font-weight: 700;
+			}
+
+			.filter-panel .folder-btn,
+			.filter-panel .menu-btn,
+			.pagination-panel .folder-btn,
+			.pagination-panel .menu-btn {
+				margin-bottom: 0;
+			}
+
+			.button-hidden,
+			.panel-hidden {
+				display: none;
+			}
+
+			.status-card {
+				margin-bottom: 22px;
+			}
+
+			.api-loading-screen {
+				position: fixed;
+				inset: 0;
+				display: none;
+				align-items: center;
+				justify-content: center;
+				padding: 20px;
+				z-index: 1400;
+				background: rgba(2, 6, 23, 0.68);
+				backdrop-filter: blur(6px);
+				-webkit-backdrop-filter: blur(6px);
+			}
+
+			.api-loading-screen.is-visible {
+				display: flex;
+			}
+
+			.api-loading-card {
+				min-width: 220px;
+				max-width: 300px;
+				padding: 18px 20px;
+				border-radius: 16px;
+				border: 1px solid rgba(147, 197, 253, 0.35);
+				background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.9));
+				box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+				text-align: center;
+			}
+
+			.api-loading-spinner {
+				width: 30px;
+				height: 30px;
+				margin: 0 auto 12px;
+				border-radius: 50%;
+				border: 3px solid rgba(147, 197, 253, 0.3);
+				border-top-color: #60a5fa;
+				animation: apiSpin 0.9s linear infinite;
+			}
+
+			.api-loading-text {
+				margin: 0;
+				color: #dbeafe;
+				font-size: 0.9rem;
+				font-weight: 700;
+				letter-spacing: 0.02em;
+			}
+
+			@keyframes apiSpin {
+				to {
+					transform: rotate(360deg);
+				}
+			}
+
+			@media (max-width: 1180px) {
+				.result-card-grid {
+					grid-template-columns: repeat(3, minmax(0, 1fr));
+				}
+			}
+
+			@media (max-width: 980px) {
+				.search-request-grid,
+				.filter-panel {
+					grid-template-columns: 1fr;
+				}
+
+				.search-request-actions,
+				.filter-actions {
+					justify-content: flex-start;
+				}
+
+				.result-card-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+
+			@media (max-width: 640px) {
+				.search-request-panel,
+				.results-shell,
+				.pagination-panel {
+					padding: 18px;
+				}
+
+				.result-card-grid {
+					grid-template-columns: 1fr;
+				}
+
+				.result-card {
+					min-height: 0;
+				}
+
+				.pagination-panel {
+					align-items: stretch;
+				}
+
+				.pagination-actions {
+					width: 100%;
+					justify-content: space-between;
+				}
+
+				.page-badge {
+					min-width: 0;
+					flex: 1 1 auto;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<h1 class="header">Search Inventory</h1>
+			<p class="subtitle">Recupera risultati da API, accumulali in memoria e visualizzali a card da 500 record per pagina.</p>
+			<div class="menu">
+				<a class="menu-btn" href="/fxrg4ff05ud">Dashboard</a>
+			</div>
+		</header>
+
+		<main class="summary search-page">
+			<section class="search-request-panel">
+				<form id="searchRequestForm">
+					<div class="search-request-grid">
+						<div class="search-request-field">
+							<label for="seedInput">Ricerca iniziale</label>
+							<input
+								type="text"
+								id="seedInput"
+								name="seedInput"
+								placeholder="Per DE: nome o customerKey. Per folder: nome o ID."
+								value="DE1RRD"
+							/>
+							<p class="field-help">Se la richiesta parte da questo form verra inviato il valore inserito come proprieta s. In assenza di input verra usato il payload di default.</p>
+						</div>
+
+						<div class="search-request-field">
+							<label for="targetToggle">Target</label>
+							<label class="search-target-toggle" for="targetToggle" title="Passa da Data Extension a Folder">
+								<input type="checkbox" id="targetToggle" name="targetToggle" />
+								<span class="slider"></span>
+								<span class="option option-left">DE</span>
+								<span class="option option-right">Folder</span>
+							</label>
+							<p class="field-help">Il target decide sia il payload iniziale sia la chiave mostrata sulle card.</p>
+						</div>
+
+						<div class="search-request-actions">
+							<button class="folder-btn" type="submit" id="runSearchButton">Avvia chiamata</button>
+							<button class="menu-btn" type="button" id="defaultSearchButton">Ripristina default</button>
+						</div>
+					</div>
+				</form>
+			</section>
+
+			<div class="stat-row">
+				<div class="stat-card" style="animation-delay:0s">
+					<div class="stat-label">Record caricati</div>
+					<div class="stat-value" id="loadedCount">0</div>
+				</div>
+				<div class="stat-card" style="animation-delay:0.08s">
+					<div class="stat-label">Record filtrati</div>
+					<div class="stat-value" id="filteredCount">0</div>
+				</div>
+				<div class="stat-card" style="animation-delay:0.16s">
+					<div class="stat-label">ReqID attivo</div>
+					<div class="stat-value" id="reqIdStatus">No</div>
+				</div>
 			</div>
 
-			<div class="status-row">
-				<span id="totalLabel" class="pill">Totale endpoint: 0</span>
-				<span id="filteredLabel" class="pill">Dopo filtro: 0</span>
-				<span id="reqLabel" class="pill">reqID: -</span>
+			<section class="results-shell">
+				<div id="statusCard" class="error-card status-card panel-hidden"></div>
+
+				<div class="section-title--overview">
+					<h2>Card risultati</h2>
+					<span id="resultsSummary">Nessun record caricato</span>
+				</div>
+
+				<div class="filter-panel">
+					<div class="filter-field">
+						<label for="filterInput">Filtra i risultati gia caricati</label>
+						<input
+							type="text"
+							id="filterInput"
+							name="filterInput"
+							placeholder="Filtra per nome, customerKey, ID o ClientID"
+						/>
+					</div>
+
+					<div class="filter-actions">
+						<button type="button" class="menu-btn" id="clearFilterButton">Pulisci filtro</button>
+						<button type="button" class="folder-btn button-hidden" id="loadMoreButton">Carica altri record</button>
+					</div>
+				</div>
+
+				<div class="results-meta">
+					<span id="pageSliceInfo">Stai vedendo 0 risultati.</span>
+					<span id="requestInfo">Payload iniziale: default.</span>
+				</div>
+
+				<div id="cardsContainer" class="result-card-grid"></div>
+				<div id="emptyState" class="empty-state panel-hidden">Nessun risultato da mostrare con i filtri correnti.</div>
+
+				<div class="pagination-panel">
+					<div class="pagination-info" id="paginationInfo">Pagina 1 di 1</div>
+					<div class="pagination-actions">
+						<button type="button" class="menu-btn" id="previousPageButton">Pagina precedente</button>
+						<span class="page-badge" id="pageBadge">1 / 1</span>
+						<button type="button" class="folder-btn" id="nextPageButton">Pagina successiva</button>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<div id="apiLoadingScreen" class="api-loading-screen" aria-hidden="true">
+			<div class="api-loading-card" role="status" aria-live="polite">
+				<div class="api-loading-spinner"></div>
+				<p id="apiLoadingText" class="api-loading-text">Attendere...</p>
 			</div>
+		</div>
 
-			<div id="errorBox" class="error" role="alert"></div>
+		<script>
+			(function() {
+				var ENDPOINT = "/zwon2bxpzt0";
+				var PAGE_SIZE = 500;
+				var DEFAULT_REQUEST = {
+					s: "DE1RRD",
+					target: "de"
+				};
 
-			<section id="cardsContainer" class="cards" aria-live="polite"></section>
-			<div id="emptyState" class="empty">Nessun record da mostrare con i filtri correnti.</div>
+				var state = {
+					payload: {
+						Result: [],
+						reqID: ""
+					},
+					filteredResults: [],
+					currentPage: 1,
+					currentTarget: DEFAULT_REQUEST.target,
+					currentQuery: DEFAULT_REQUEST.s,
+					currentSource: "default",
+					isLoading: false
+				};
 
-			<nav class="pagination" aria-label="Paginazione risultati">
-				<div class="pagination-left">
-					<button id="prevBtn" type="button" disabled>Pagina precedente</button>
-					<button id="nextBtn" type="button" disabled>Pagina successiva</button>
-				</div>
-				<div class="pagination-right">
-					<span id="pageInfo" class="muted">Pagina 0 di 0</span>
-				</div>
-			</nav>
-		</section>
-	</main>
+				var searchRequestForm = document.getElementById("searchRequestForm");
+				var seedInput = document.getElementById("seedInput");
+				var targetToggle = document.getElementById("targetToggle");
+				var defaultSearchButton = document.getElementById("defaultSearchButton");
+				var filterInput = document.getElementById("filterInput");
+				var clearFilterButton = document.getElementById("clearFilterButton");
+				var loadMoreButton = document.getElementById("loadMoreButton");
+				var previousPageButton = document.getElementById("previousPageButton");
+				var nextPageButton = document.getElementById("nextPageButton");
+				var cardsContainer = document.getElementById("cardsContainer");
+				var emptyState = document.getElementById("emptyState");
+				var statusCard = document.getElementById("statusCard");
+				var loadedCount = document.getElementById("loadedCount");
+				var filteredCount = document.getElementById("filteredCount");
+				var reqIdStatus = document.getElementById("reqIdStatus");
+				var resultsSummary = document.getElementById("resultsSummary");
+				var pageSliceInfo = document.getElementById("pageSliceInfo");
+				var requestInfo = document.getElementById("requestInfo");
+				var paginationInfo = document.getElementById("paginationInfo");
+				var pageBadge = document.getElementById("pageBadge");
+				var apiLoadingScreen = document.getElementById("apiLoadingScreen");
+				var apiLoadingText = document.getElementById("apiLoadingText");
 
-	<script>
-		(function () {
-			var ENDPOINT = "https://mcslwyf9y0-qv5zwn5q957bnxs0q.pub.sfmc-content.com/0rl0e1letnw";
-			var PAYLOAD = {
-				s: "DE1RRD",
-				target: "de"
-			};
-			var PAGE_SIZE = 500;
+				function setApiLoading(isLoading, message) {
+					state.isLoading = isLoading;
+					if (apiLoadingText && message) {
+						apiLoadingText.textContent = message;
+					}
+					if (!apiLoadingScreen) {
+						return;
+					}
+					if (isLoading) {
+						apiLoadingScreen.classList.add("is-visible");
+						apiLoadingScreen.setAttribute("aria-hidden", "false");
+					} else {
+						apiLoadingScreen.classList.remove("is-visible");
+						apiLoadingScreen.setAttribute("aria-hidden", "true");
+					}
+				}
 
-			var state = {
-				rawResult: [],
-				filteredResult: [],
-				reqID: "-",
-				totalCount: 0,
-				currentPage: 1,
-				filterText: ""
-			};
+				function showStatus(message, isError) {
+					if (!statusCard) {
+						return;
+					}
+					statusCard.textContent = message;
+					statusCard.classList.remove("panel-hidden");
+					if (isError) {
+						statusCard.style.borderStyle = "dashed";
+						statusCard.style.borderColor = "rgba(248, 113, 113, 0.45)";
+						statusCard.style.background = "rgba(239, 68, 68, 0.08)";
+						statusCard.style.color = "#fca5a5";
+					} else {
+						statusCard.style.borderStyle = "solid";
+						statusCard.style.borderColor = "rgba(96, 165, 250, 0.35)";
+						statusCard.style.background = "rgba(59, 130, 246, 0.12)";
+						statusCard.style.color = "#dbeafe";
+					}
+				}
 
-			var elements = {
-				loadBtn: document.getElementById("loadBtn"),
-				filterInput: document.getElementById("filterInput"),
-				cardsContainer: document.getElementById("cardsContainer"),
-				emptyState: document.getElementById("emptyState"),
-				totalLabel: document.getElementById("totalLabel"),
-				filteredLabel: document.getElementById("filteredLabel"),
-				reqLabel: document.getElementById("reqLabel"),
-				errorBox: document.getElementById("errorBox"),
-				prevBtn: document.getElementById("prevBtn"),
-				nextBtn: document.getElementById("nextBtn"),
-				pageInfo: document.getElementById("pageInfo")
-			};
+				function clearStatus() {
+					if (!statusCard) {
+						return;
+					}
+					statusCard.textContent = "";
+					statusCard.classList.add("panel-hidden");
+				}
 
-			function escapeHtml(value) {
-				return String(value == null ? "" : value)
-					.replace(/&/g, "&amp;")
-					.replace(/</g, "&lt;")
-					.replace(/>/g, "&gt;")
-					.replace(/\"/g, "&quot;")
-					.replace(/'/g, "&#39;");
-			}
+				function getSelectedTarget() {
+					return targetToggle && targetToggle.checked ? "folder" : "de";
+				}
 
-			function setLoading(loading) {
-				elements.loadBtn.disabled = loading;
-				elements.loadBtn.classList.toggle("loading", loading);
-			}
+				function setTargetToggle(target) {
+					if (targetToggle) {
+						targetToggle.checked = target === "folder";
+					}
+				}
 
-			function showError(message) {
-				elements.errorBox.style.display = "block";
-				elements.errorBox.textContent = message;
-			}
+				function normalizeResponse(response) {
+					var safeResponse = response || {};
+					var result = Array.isArray(safeResponse.Result) ? safeResponse.Result : [];
+					return {
+						Result: result,
+						reqID: safeResponse.reqID ? String(safeResponse.reqID) : ""
+					};
+				}
 
-			function clearError() {
-				elements.errorBox.style.display = "none";
-				elements.errorBox.textContent = "";
-			}
+				function buildInitialPayload(useFormInput) {
+					var selectedTarget = getSelectedTarget();
+					var currentValue = seedInput ? String(seedInput.value || "").trim() : "";
 
-			function applyFilter() {
-				var term = state.filterText.trim().toLowerCase();
-				if (!term) {
-					state.filteredResult = state.rawResult.slice();
-				} else {
-					state.filteredResult = state.rawResult.filter(function (item) {
-						var name = String(item.Name || "").toLowerCase();
-						var customerKey = String(item.CustomerKey || "").toLowerCase();
-						var clientID = String(item.ClientID || "").toLowerCase();
-						return (
-							name.indexOf(term) !== -1 ||
-							customerKey.indexOf(term) !== -1 ||
-							clientID.indexOf(term) !== -1
-						);
+					if (useFormInput && currentValue) {
+						return {
+							s: currentValue,
+							target: selectedTarget
+						};
+					}
+
+					setTargetToggle(DEFAULT_REQUEST.target);
+					if (seedInput) {
+						seedInput.value = DEFAULT_REQUEST.s;
+					}
+
+					return {
+						s: DEFAULT_REQUEST.s,
+						target: DEFAULT_REQUEST.target
+					};
+				}
+
+				function extractLookupValue(item) {
+					if (!item) {
+						return "-";
+					}
+					if (state.currentTarget === "folder") {
+						return item.ID || item.CustomerKey || item.ObjectID || "-";
+					}
+					return item.CustomerKey || item.ID || item.ObjectID || "-";
+				}
+
+				function escapeHtml(value) {
+					return String(value == null ? "" : value)
+						.replace(/&/g, "&amp;")
+						.replace(/</g, "&lt;")
+						.replace(/>/g, "&gt;")
+						.replace(/\"/g, "&quot;")
+						.replace(/'/g, "&#39;");
+				}
+
+				function updateStats() {
+					var totalLoaded = state.payload.Result.length;
+					var totalFiltered = state.filteredResults.length;
+					var totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
+					var currentReqId = state.payload.reqID;
+
+					loadedCount.textContent = formatNumber(totalLoaded);
+					filteredCount.textContent = formatNumber(totalFiltered);
+					reqIdStatus.textContent = currentReqId ? "Si" : "No";
+					resultsSummary.textContent = totalLoaded === 0
+						? "Nessun record caricato"
+						: formatNumber(totalLoaded) + " record in memoria, " + formatNumber(totalFiltered) + " visibili con il filtro corrente";
+					requestInfo.textContent = state.currentSource === "form"
+						? "Payload iniziale: input utente (s = " + state.currentQuery + ", target = " + state.currentTarget + ")."
+						: "Payload iniziale: default (s = " + DEFAULT_REQUEST.s + ", target = " + DEFAULT_REQUEST.target + ").";
+					paginationInfo.textContent = "Pagina " + state.currentPage + " di " + totalPages;
+					pageBadge.textContent = state.currentPage + " / " + totalPages;
+
+					loadMoreButton.classList.toggle("button-hidden", !currentReqId);
+				}
+
+				function formatNumber(value) {
+					var numeric = parseInt(value, 10);
+					if (isNaN(numeric)) {
+						return String(value);
+					}
+					return String(numeric).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+				}
+
+				function applyFilter(resetPage) {
+					var searchTerm = filterInput ? String(filterInput.value || "").trim().toLowerCase() : "";
+					var source = state.payload.Result;
+
+					state.filteredResults = source.filter(function(item) {
+						if (!searchTerm) {
+							return true;
+						}
+						var haystack = [
+							item.Name,
+							item.CustomerKey,
+							item.ID,
+							item.ClientID,
+							item.ObjectID
+						].join(" ").toLowerCase();
+						return haystack.indexOf(searchTerm) !== -1;
+					});
+
+					if (resetPage !== false) {
+						state.currentPage = 1;
+					}
+
+					renderResults();
+				}
+
+				function renderResults() {
+					var totalFiltered = state.filteredResults.length;
+					var totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
+
+					if (state.currentPage > totalPages) {
+						state.currentPage = totalPages;
+					}
+					if (state.currentPage < 1) {
+						state.currentPage = 1;
+					}
+
+					var startIndex = totalFiltered === 0 ? 0 : (state.currentPage - 1) * PAGE_SIZE;
+					var endIndex = totalFiltered === 0 ? 0 : Math.min(startIndex + PAGE_SIZE, totalFiltered);
+					var visibleItems = state.filteredResults.slice(startIndex, endIndex);
+
+					cardsContainer.innerHTML = "";
+
+					if (visibleItems.length === 0) {
+						emptyState.classList.remove("panel-hidden");
+					} else {
+						emptyState.classList.add("panel-hidden");
+					}
+
+					for (var i = 0; i < visibleItems.length; i++) {
+						var item = visibleItems[i];
+						var absoluteIndex = startIndex + i + 1;
+						var lookupLabel = state.currentTarget === "folder" ? "Folder ID" : "CustomerKey";
+						var lookupValue = extractLookupValue(item);
+						var clientIdValue = item && item.ClientID ? item.ClientID : "-";
+						var nameValue = item && item.Name ? item.Name : "Senza nome";
+
+						var card = document.createElement("article");
+						card.className = "result-card";
+						card.innerHTML =
+							'<div class="result-card-top">' +
+								'<span class="result-index">' + absoluteIndex + '</span>' +
+								'<span class="result-target-badge">' + escapeHtml(state.currentTarget) + '</span>' +
+							'</div>' +
+							'<h3 class="result-card-title">' + escapeHtml(nameValue) + '</h3>' +
+							'<div class="result-card-bottom">' +
+								'<div class="result-detail">' +
+									'<span class="result-detail-label">' + lookupLabel + '</span>' +
+									'<span class="result-detail-value' + (lookupValue === "-" ? " muted" : "") + '">' + escapeHtml(lookupValue) + '</span>' +
+								'</div>' +
+								'<div class="result-detail">' +
+									'<span class="result-detail-label">ClientID</span>' +
+									'<span class="result-detail-value' + (clientIdValue === "-" ? " muted" : "") + '">' + escapeHtml(clientIdValue) + '</span>' +
+								'</div>' +
+							'</div>';
+						cardsContainer.appendChild(card);
+					}
+
+					if (totalFiltered === 0) {
+						pageSliceInfo.textContent = state.payload.Result.length === 0
+							? "Nessun risultato disponibile."
+							: "Il filtro corrente non restituisce risultati.";
+					} else {
+						pageSliceInfo.textContent = "Stai vedendo i record da " + formatNumber(startIndex + 1) + " a " + formatNumber(endIndex) + " su " + formatNumber(totalFiltered) + ".";
+					}
+
+					previousPageButton.disabled = state.currentPage <= 1;
+					nextPageButton.disabled = state.currentPage >= totalPages;
+					previousPageButton.style.opacity = previousPageButton.disabled ? "0.45" : "1";
+					nextPageButton.style.opacity = nextPageButton.disabled ? "0.45" : "1";
+					updateStats();
+				}
+
+				function performRequest(payload, options) {
+					var requestOptions = options || {};
+					var isLoadMore = requestOptions.append === true;
+					var loadingText = isLoadMore ? "Caricamento blocco successivo..." : "Recupero risultati...";
+
+					clearStatus();
+					setApiLoading(true, loadingText);
+
+					return fetch(ENDPOINT, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify(payload)
+					})
+						.then(function(response) {
+							if (!response.ok) {
+								throw new Error("HTTP " + response.status);
+							}
+							return response.json();
+						})
+						.then(function(responseBody) {
+							var normalized = normalizeResponse(responseBody);
+
+							if (isLoadMore) {
+								if (normalized.Result.length > 0) {
+									state.payload.Result = state.payload.Result.concat(normalized.Result);
+								}
+								state.payload.reqID = normalized.reqID;
+
+								if (normalized.Result.length === 0) {
+									showStatus("La richiesta successiva non ha restituito nuovi record.", false);
+								}
+							} else {
+								state.payload = normalized;
+								state.currentTarget = payload.target || DEFAULT_REQUEST.target;
+								state.currentQuery = payload.s || state.currentQuery;
+								state.currentSource = requestOptions.source || "default";
+							}
+
+							applyFilter(true);
+						})
+						.catch(function(error) {
+							showStatus("Errore durante la chiamata API: " + error.message, true);
+						})
+						.finally(function() {
+							setApiLoading(false);
+						});
+				}
+
+				function runInitialSearch(useFormInput) {
+					var payload = buildInitialPayload(useFormInput);
+					state.currentTarget = payload.target;
+					state.currentQuery = payload.s;
+					return performRequest(payload, {
+						append: false,
+						source: useFormInput && payload.s ? "form" : "default"
 					});
 				}
-				state.currentPage = 1;
-				render();
-			}
 
-			function getTotalPages() {
-				return Math.max(1, Math.ceil(state.filteredResult.length / PAGE_SIZE));
-			}
+				function runLoadMore() {
+					if (!state.payload.reqID || state.isLoading) {
+						return;
+					}
 
-			function getVisibleRows() {
-				var start = (state.currentPage - 1) * PAGE_SIZE;
-				return state.filteredResult.slice(start, start + PAGE_SIZE);
-			}
-
-			function renderCards(rows) {
-				if (!rows.length) {
-					elements.cardsContainer.innerHTML = "";
-					elements.emptyState.style.display = "block";
-					return;
+					return performRequest(
+						{
+							target: state.currentTarget,
+							reqID: state.payload.reqID
+						},
+						{
+							append: true
+						}
+					);
 				}
 
-				elements.emptyState.style.display = "none";
-				elements.cardsContainer.innerHTML = rows.map(function (item) {
-					return [
-						'<article class="card">',
-						'<div class="label">Name</div>',
-						'<div class="value">' + escapeHtml(item.Name || "-") + '</div>',
-						'<div class="label">CustomerKey</div>',
-						'<div class="value">' + escapeHtml(item.CustomerKey || "-") + '</div>',
-						'<div class="label">ClientID</div>',
-						'<div class="value">' + escapeHtml(item.ClientID || "-") + '</div>',
-						"</article>"
-					].join("");
-				}).join("");
-			}
-
-			function renderPagination() {
-				var totalPages = getTotalPages();
-				if (state.currentPage > totalPages) {
-					state.currentPage = totalPages;
-				}
-
-				elements.prevBtn.disabled = state.currentPage <= 1;
-				elements.nextBtn.disabled = state.currentPage >= totalPages;
-				elements.pageInfo.textContent = "Pagina " + state.currentPage + " di " + totalPages;
-			}
-
-			function renderMeta() {
-				elements.totalLabel.textContent = "Totale endpoint: " + state.totalCount;
-				elements.filteredLabel.textContent = "Dopo filtro: " + state.filteredResult.length;
-				elements.reqLabel.textContent = "reqID: " + (state.reqID || "-");
-			}
-
-			function render() {
-				renderMeta();
-				renderCards(getVisibleRows());
-				renderPagination();
-			}
-
-			function normalizeResponse(json) {
-				var result = Array.isArray(json && json.Result) ? json.Result : [];
-				var totalCount = Number(json && json.TotalCount);
-				return {
-					result: result,
-					reqID: json && json.reqID ? String(json.reqID) : "-",
-					totalCount: Number.isFinite(totalCount) ? totalCount : result.length
-				};
-			}
-
-			async function callEndpoint() {
-				// Richiesta allineata a Postman: body raw JSON, senza header custom.
-				var response = await fetch(ENDPOINT, {
-					method: "POST",
-					body: JSON.stringify(PAYLOAD),
-					cache: "no-store"
+				searchRequestForm.addEventListener("submit", function(event) {
+					event.preventDefault();
+					runInitialSearch(true);
 				});
 
-				if (!response.ok) {
-					throw new Error("HTTP " + response.status + " - " + response.statusText);
-				}
+				defaultSearchButton.addEventListener("click", function() {
+					if (filterInput) {
+						filterInput.value = "";
+					}
+					runInitialSearch(false);
+				});
 
-				return response.json();
+				loadMoreButton.addEventListener("click", function() {
+					runLoadMore();
+				});
+
+				clearFilterButton.addEventListener("click", function() {
+					filterInput.value = "";
+					applyFilter(true);
+				});
+
+				filterInput.addEventListener("input", function() {
+					applyFilter(true);
+				});
+
+				previousPageButton.addEventListener("click", function() {
+					if (state.currentPage > 1) {
+						state.currentPage -= 1;
+						renderResults();
+					}
+				});
+
+				nextPageButton.addEventListener("click", function() {
+					var totalPages = Math.max(1, Math.ceil(state.filteredResults.length / PAGE_SIZE));
+					if (state.currentPage < totalPages) {
+						state.currentPage += 1;
+						renderResults();
+					}
+				});
+
+				setTargetToggle(DEFAULT_REQUEST.target);
+				applyFilter(true);
+				runInitialSearch(false);
+			})();
+		</script>
+	</body>
+</html>
+<!doctype html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Search Explorer</title>
+		<link rel="stylesheet" href="/lni0mzirsvb">
+		<style>
+			.search-page {
+				width: min(1280px, calc(100% - 32px));
+				margin: 0 auto;
+				padding: 18px 0 72px;
 			}
 
-			async function fetchData() {
-				clearError();
-				setLoading(true);
+			.search-hero {
+				margin-bottom: 24px;
+			}
 
-				try {
-					var json = await callEndpoint();
-					var normalized = normalizeResponse(json);
+			.search-title {
+				font-size: clamp(2rem, 4vw, 3.1rem);
+				font-weight: 900;
+				letter-spacing: -1.5px;
+				background: linear-gradient(90deg, #ffffff, #93c5fd, #f0abfc);
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+			}
 
-					// Manteniamo il payload completo in memoria locale per filtri e pagine client-side.
-					state.rawResult = normalized.result;
-					state.filteredResult = normalized.result.slice();
-					state.reqID = normalized.reqID;
-					state.totalCount = normalized.totalCount;
-					state.currentPage = 1;
+			.search-subtitle {
+				margin-top: 14px;
+				color: #cbd5e1;
+				font-size: 1rem;
+				line-height: 1.6;
+			}
 
-					render();
-				} catch (error) {
-					state.rawResult = [];
-					state.filteredResult = [];
-					state.reqID = "-";
-					state.totalCount = 0;
-					state.currentPage = 1;
-					render();
-					var baseMessage = "Errore nella chiamata API: " + (error && error.message ? error.message : "errore sconosciuto");
-					if (error && error.message && error.message.indexOf("Failed to fetch") !== -1) {
-						baseMessage += " | Postman non applica CORS, il browser si. Se da browser continua a fallire, l'endpoint deve abilitare Access-Control-Allow-Origin oppure va usato un proxy server-side.";
-					}
-					if (location.protocol === "file:") {
-						baseMessage += " | Possibile blocco CORS da file locale (file://). Apri questa pagina da un server HTTP (es. localhost).";
-					}
-					showError(baseMessage);
-				} finally {
-					setLoading(false);
+			.search-layout {
+				display: grid;
+				grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+				gap: 22px;
+				align-items: start;
+			}
+
+			.search-sidebar,
+			.search-main {
+				display: flex;
+				flex-direction: column;
+				gap: 22px;
+			}
+
+			.search-panel-card,
+			.search-summary-card,
+			.result-card,
+			.pagination-card,
+			.empty-state-search {
+				position: relative;
+				overflow: hidden;
+				border: 1px solid rgba(255, 255, 255, 0.14);
+				background: rgba(255, 255, 255, 0.08);
+				backdrop-filter: blur(20px);
+				-webkit-backdrop-filter: blur(20px);
+				border-radius: 24px;
+				box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+				animation: cardEnter 0.8s ease both;
+			}
+
+			.search-panel-card,
+			.search-summary-card,
+			.pagination-card,
+			.empty-state-search {
+				padding: 24px;
+			}
+
+			.search-panel-card::before,
+			.search-summary-card::before,
+			.result-card::before,
+			.pagination-card::before,
+			.empty-state-search::before {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.13) 45%, transparent 70%);
+				transform: translateX(-120%);
+				transition: transform 0.7s ease;
+			}
+
+			.search-panel-card:hover::before,
+			.search-summary-card:hover::before,
+			.result-card:hover::before,
+			.pagination-card:hover::before,
+			.empty-state-search:hover::before {
+				transform: translateX(120%);
+			}
+
+			.search-card-title {
+				position: relative;
+				margin-bottom: 18px;
+				color: #dbeafe;
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.09em;
+				text-transform: uppercase;
+			}
+
+			.search-field-group {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+
+			.search-field-group + .search-field-group {
+				margin-top: 16px;
+			}
+
+			.search-label {
+				color: #dbeafe;
+				font-size: 0.82rem;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			.search-input,
+			.search-filter-input {
+				width: 100%;
+				border: 1px solid rgba(148, 163, 184, 0.22);
+				border-radius: 14px;
+				background: rgba(15, 23, 42, 0.72);
+				color: #f8fafc;
+				padding: 14px 16px;
+				font-size: 0.98rem;
+				outline: none;
+				transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+			}
+
+			.search-input:focus,
+			.search-filter-input:focus {
+				border-color: rgba(96, 165, 250, 0.9);
+				box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+				background: rgba(15, 23, 42, 0.9);
+			}
+
+			.search-hint {
+				color: #94a3b8;
+				font-size: 0.83rem;
+				line-height: 1.5;
+			}
+
+			.target-toggle-wrap {
+				display: flex;
+				justify-content: flex-start;
+			}
+
+			.target-toggle {
+				position: relative;
+				display: inline-flex;
+				align-items: center;
+				width: 150px;
+				height: 38px;
+				background: #0f172a;
+				border: 1px solid rgba(148, 163, 184, 0.25);
+				border-radius: 999px;
+				padding: 0;
+				box-sizing: border-box;
+				user-select: none;
+			}
+
+			.target-toggle input {
+				position: absolute;
+				opacity: 0;
+				pointer-events: none;
+			}
+
+			.target-toggle .slider {
+				position: absolute;
+				top: 3px;
+				left: 3px;
+				width: 71px;
+				height: 30px;
+				border-radius: 999px;
+				background: linear-gradient(135deg, #6366f1, #818cf8);
+				transition: transform 0.22s ease;
+			}
+
+			.target-toggle .option {
+				position: relative;
+				z-index: 1;
+				flex: 1 1 50%;
+				text-align: center;
+				font-size: 0.78rem;
+				font-weight: 700;
+				color: #94a3b8;
+				transition: color 0.22s ease;
+			}
+
+			.target-toggle .option-left {
+				color: #ffffff;
+			}
+
+			.target-toggle input:checked ~ .slider {
+				transform: translateX(73px);
+			}
+
+			.target-toggle input:checked ~ .option-left {
+				color: #94a3b8;
+			}
+
+			.target-toggle input:checked ~ .option-right {
+				color: #ffffff;
+			}
+
+			.search-actions {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				margin-top: 18px;
+			}
+
+			.primary-btn,
+			.secondary-btn,
+			.page-btn {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				border-radius: 999px;
+				border: 1px solid rgba(147, 197, 253, 0.24);
+				font-size: 0.88rem;
+				font-weight: 700;
+				cursor: pointer;
+				transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+			}
+
+			.primary-btn {
+				padding: 12px 18px;
+				color: #ffffff;
+				background: linear-gradient(135deg, #2563eb, #7c3aed);
+			}
+
+			.secondary-btn,
+			.page-btn {
+				padding: 11px 18px;
+				color: #bfdbfe;
+				background: rgba(59, 130, 246, 0.14);
+			}
+
+			.primary-btn:hover,
+			.secondary-btn:hover,
+			.page-btn:hover {
+				transform: translateY(-1px);
+				border-color: rgba(147, 197, 253, 0.55);
+			}
+
+			.primary-btn:disabled,
+			.secondary-btn:disabled,
+			.page-btn:disabled {
+				opacity: 0.45;
+				cursor: not-allowed;
+				transform: none;
+			}
+
+			.search-summary-grid {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 16px;
+			}
+
+			.search-summary-item {
+				position: relative;
+				padding: 18px 18px 16px;
+				border-radius: 18px;
+				border: 1px solid rgba(255, 255, 255, 0.1);
+				background: rgba(255, 255, 255, 0.05);
+			}
+
+			.search-summary-label {
+				color: #93c5fd;
+				font-size: 0.74rem;
+				font-weight: 700;
+				letter-spacing: 0.09em;
+				text-transform: uppercase;
+			}
+
+			.search-summary-value {
+				margin-top: 10px;
+				color: #ffffff;
+				font-size: clamp(1.4rem, 2vw, 2rem);
+				font-weight: 900;
+				line-height: 1.1;
+			}
+
+			.search-summary-subvalue {
+				margin-top: 8px;
+				color: #94a3b8;
+				font-size: 0.88rem;
+				line-height: 1.5;
+				word-break: break-word;
+			}
+
+			.results-toolbar {
+				display: flex;
+				justify-content: space-between;
+				align-items: flex-end;
+				gap: 16px;
+				margin-bottom: 16px;
+			}
+
+			.results-toolbar-left {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
+
+			.results-toolbar-right {
+				width: min(360px, 100%);
+			}
+
+			.results-meta {
+				color: #94a3b8;
+				font-size: 0.92rem;
+				line-height: 1.5;
+			}
+
+			.results-grid {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 18px;
+			}
+
+			.result-card {
+				padding: 22px;
+				transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+			}
+
+			.result-card:hover {
+				transform: translateY(-6px) scale(1.01);
+				border-color: rgba(147, 197, 253, 0.45);
+				background: rgba(255, 255, 255, 0.11);
+			}
+
+			.result-card-head,
+			.result-meta-row,
+			.pagination-row,
+			.load-more-row {
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+			}
+
+			.result-card-head {
+				margin-bottom: 18px;
+			}
+
+			.result-card-title {
+				color: #ffffff;
+				font-size: 1.08rem;
+				font-weight: 800;
+				line-height: 1.35;
+				word-break: break-word;
+			}
+
+			.target-badge {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				padding: 5px 12px;
+				border-radius: 999px;
+				font-size: 0.74rem;
+				font-weight: 800;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: #dbeafe;
+				background: rgba(59, 130, 246, 0.18);
+				border: 1px solid rgba(147, 197, 253, 0.24);
+				white-space: nowrap;
+			}
+
+			.result-meta-stack {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+			}
+
+			.result-meta-block {
+				position: relative;
+				padding: 12px 14px;
+				border-radius: 14px;
+				background: rgba(15, 23, 42, 0.45);
+				border: 1px solid rgba(148, 163, 184, 0.12);
+			}
+
+			.result-meta-label {
+				color: #93c5fd;
+				font-size: 0.72rem;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+
+			.result-meta-value {
+				margin-top: 7px;
+				color: #ffffff;
+				font-size: 0.95rem;
+				font-weight: 600;
+				word-break: break-word;
+			}
+
+			.result-card-index {
+				margin-top: 18px;
+				color: #94a3b8;
+				font-size: 0.82rem;
+				font-weight: 700;
+			}
+
+			.pagination-card {
+				margin-top: 18px;
+			}
+
+			.pagination-row,
+			.load-more-row {
+				position: relative;
+			}
+
+			.pagination-row + .load-more-row {
+				margin-top: 16px;
+				padding-top: 16px;
+				border-top: 1px solid rgba(148, 163, 184, 0.18);
+			}
+
+			.pagination-info,
+			.load-more-info {
+				color: #cbd5e1;
+				font-size: 0.92rem;
+				line-height: 1.5;
+			}
+
+			.load-more-info span,
+			.pagination-info span {
+				color: #ffffff;
+				font-weight: 800;
+			}
+
+			.status-message {
+				margin-top: 14px;
+				padding: 12px 14px;
+				border-radius: 14px;
+				border: 1px solid transparent;
+				font-size: 0.88rem;
+				font-weight: 700;
+				line-height: 1.45;
+			}
+
+			.status-message.info {
+				color: #dbeafe;
+				background: rgba(59, 130, 246, 0.15);
+				border-color: rgba(96, 165, 250, 0.28);
+			}
+
+			.status-message.error {
+				color: #fecdd3;
+				background: rgba(127, 29, 29, 0.26);
+				border-color: rgba(251, 113, 133, 0.55);
+			}
+
+			.status-message.success {
+				color: #bbf7d0;
+				background: rgba(20, 83, 45, 0.26);
+				border-color: rgba(74, 222, 128, 0.5);
+			}
+
+			.empty-state-search {
+				text-align: center;
+			}
+
+			.empty-state-search h3 {
+				position: relative;
+				color: #ffffff;
+				font-size: 1.2rem;
+				font-weight: 800;
+			}
+
+			.empty-state-search p {
+				position: relative;
+				margin-top: 12px;
+				color: #94a3b8;
+				font-size: 0.96rem;
+				line-height: 1.7;
+			}
+
+			.api-loading-screen {
+				position: fixed;
+				inset: 0;
+				display: none;
+				align-items: center;
+				justify-content: center;
+				padding: 20px;
+				z-index: 1400;
+				background: rgba(2, 6, 23, 0.68);
+				backdrop-filter: blur(6px);
+				-webkit-backdrop-filter: blur(6px);
+			}
+
+			.api-loading-screen.is-visible {
+				display: flex;
+			}
+
+			.api-loading-card {
+				min-width: 240px;
+				max-width: 320px;
+				padding: 18px 20px;
+				border-radius: 16px;
+				border: 1px solid rgba(147, 197, 253, 0.35);
+				background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.9));
+				box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+				text-align: center;
+			}
+
+			.api-loading-spinner {
+				width: 30px;
+				height: 30px;
+				margin: 0 auto 12px;
+				border-radius: 50%;
+				border: 3px solid rgba(147, 197, 253, 0.3);
+				border-top-color: #60a5fa;
+				animation: apiSpin 0.9s linear infinite;
+			}
+
+			.api-loading-text {
+				margin: 0;
+				color: #dbeafe;
+				font-size: 0.9rem;
+				font-weight: 700;
+				letter-spacing: 0.02em;
+			}
+
+			@keyframes apiSpin {
+				to {
+					transform: rotate(360deg);
 				}
 			}
 
-			elements.loadBtn.addEventListener("click", fetchData);
+			@media (max-width: 1100px) {
+				.search-layout,
+				.results-grid,
+				.search-summary-grid {
+					grid-template-columns: 1fr;
+				}
+			}
 
-			elements.filterInput.addEventListener("input", function (event) {
-				state.filterText = event.target.value || "";
-				applyFilter();
-			});
+			@media (max-width: 760px) {
+				.results-toolbar,
+				.pagination-row,
+				.load-more-row {
+					flex-direction: column;
+					align-items: stretch;
+				}
 
-			elements.prevBtn.addEventListener("click", function () {
-				if (state.currentPage > 1) {
+				.results-toolbar-right {
+					width: 100%;
+				}
+
+				.result-card-head {
+					align-items: flex-start;
+					flex-direction: column;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header class="search-hero">
+			<h1 class="search-title">Search Explorer</h1>
+			<p class="search-subtitle">
+				Recupera i risultati dall'endpoint, mantienili in memoria lato client e sfogliali in card da 500 elementi per pagina.
+			</p>
+		</header>
+
+		<main class="search-page">
+			<section class="search-layout">
+				<aside class="search-sidebar">
+					<div class="search-panel-card">
+						<div class="search-card-title">Prima chiamata API</div>
+						<form id="searchForm">
+							<div class="search-field-group">
+								<label class="search-label" for="searchSeedInput">Valore ricerca</label>
+								<input class="search-input" id="searchSeedInput" name="searchSeedInput" type="text" value="DE1RRD" placeholder="Nome, CustomerKey, Folder name o ID" autocomplete="off" />
+								<p class="search-hint" id="searchModeHint">Per le Data Extension usa nome o CustomerKey. Per le Folder usa nome o ID.</p>
+							</div>
+
+							<div class="search-field-group">
+								<span class="search-label">Target</span>
+								<div class="target-toggle-wrap">
+									<label class="target-toggle" for="targetToggle">
+										<input type="checkbox" id="targetToggle" />
+										<span class="slider"></span>
+										<span class="option option-left">DE</span>
+										<span class="option option-right">Folder</span>
+									</label>
+								</div>
+							</div>
+
+							<div class="search-actions">
+								<button class="primary-btn" type="submit" id="searchSubmitBtn">Cerca</button>
+								<button class="secondary-btn" type="button" id="defaultSearchBtn">Richiesta default</button>
+							</div>
+						</form>
+
+						<div id="requestStatus" class="status-message info" style="display:none;"></div>
+					</div>
+
+					<div class="search-summary-card">
+						<div class="search-card-title">Stato dataset</div>
+						<div class="search-summary-grid">
+							<div class="search-summary-item">
+								<div class="search-summary-label">Record caricati</div>
+								<div class="search-summary-value" id="loadedCount">0</div>
+								<div class="search-summary-subvalue">Totale attualmente mantenuto in memoria.</div>
+							</div>
+							<div class="search-summary-item">
+								<div class="search-summary-label">Target attivo</div>
+								<div class="search-summary-value" id="activeTargetLabel">DE</div>
+								<div class="search-summary-subvalue">Il target usato per la chiamata iniziale e per le richieste successive.</div>
+							</div>
+							<div class="search-summary-item">
+								<div class="search-summary-label">reqID</div>
+								<div class="search-summary-value" id="reqIdShort">-</div>
+								<div class="search-summary-subvalue" id="reqIdFull">Nessun batch successivo disponibile.</div>
+							</div>
+						</div>
+					</div>
+				</aside>
+
+				<section class="search-main">
+					<div>
+						<div class="results-toolbar">
+							<div class="results-toolbar-left">
+								<div class="section-title" style="margin:0;">
+									<h2>Risultati</h2>
+								</div>
+								<div class="results-meta" id="resultsMeta">Nessun risultato caricato.</div>
+							</div>
+							<div class="results-toolbar-right">
+								<label class="search-label" for="resultFilterInput">Filtro locale</label>
+								<input class="search-filter-input" id="resultFilterInput" type="text" placeholder="Filtra i record già caricati" autocomplete="off" />
+							</div>
+						</div>
+
+						<div id="resultsGrid" class="results-grid" aria-live="polite"></div>
+
+						<div id="emptyState" class="empty-state-search">
+							<h3>Nessun risultato da mostrare</h3>
+							<p>
+								La pagina eseguirà automaticamente la richiesta iniziale con il payload di default. Puoi anche usare il form per lanciare una nuova ricerca.
+							</p>
+						</div>
+
+						<div id="paginationCard" class="pagination-card" style="display:none;">
+							<div class="pagination-row">
+								<div class="pagination-info" id="paginationInfo">Pagina <span>1</span></div>
+								<div class="search-actions" style="margin-top:0;">
+									<button class="page-btn" type="button" id="prevPageBtn">Pagina precedente</button>
+									<button class="page-btn" type="button" id="nextPageBtn">Pagina successiva</button>
+								</div>
+							</div>
+							<div class="load-more-row" id="loadMoreRow" style="display:none;">
+								<div class="load-more-info" id="loadMoreInfo">reqID disponibile: <span>-</span></div>
+								<button class="secondary-btn" type="button" id="loadMoreBtn">Carica altro batch</button>
+							</div>
+						</div>
+					</div>
+				</section>
+			</section>
+		</main>
+
+		<div id="apiLoadingScreen" class="api-loading-screen" aria-hidden="true">
+			<div class="api-loading-card" role="status" aria-live="polite">
+				<div class="api-loading-spinner"></div>
+				<p id="apiLoadingText" class="api-loading-text">Attendere...</p>
+			</div>
+		</div>
+
+		<script>
+			(function() {
+				var PAGE_SIZE = 500;
+				var DEFAULT_SEARCH = {
+					s: "DE1RRD",
+					target: "de"
+				};
+
+				var state = {
+					records: [],
+					filteredRecords: [],
+					currentPage: 1,
+					pageSize: PAGE_SIZE,
+					currentTarget: DEFAULT_SEARCH.target,
+					currentSeed: DEFAULT_SEARCH.s,
+					reqID: "",
+					lastResponseCount: 0
+				};
+
+				var searchForm = document.getElementById("searchForm");
+				var searchSeedInput = document.getElementById("searchSeedInput");
+				var targetToggle = document.getElementById("targetToggle");
+				var defaultSearchBtn = document.getElementById("defaultSearchBtn");
+				var resultFilterInput = document.getElementById("resultFilterInput");
+				var resultsGrid = document.getElementById("resultsGrid");
+				var emptyState = document.getElementById("emptyState");
+				var loadedCount = document.getElementById("loadedCount");
+				var activeTargetLabel = document.getElementById("activeTargetLabel");
+				var reqIdShort = document.getElementById("reqIdShort");
+				var reqIdFull = document.getElementById("reqIdFull");
+				var paginationCard = document.getElementById("paginationCard");
+				var paginationInfo = document.getElementById("paginationInfo");
+				var prevPageBtn = document.getElementById("prevPageBtn");
+				var nextPageBtn = document.getElementById("nextPageBtn");
+				var loadMoreRow = document.getElementById("loadMoreRow");
+				var loadMoreBtn = document.getElementById("loadMoreBtn");
+				var loadMoreInfo = document.getElementById("loadMoreInfo");
+				var resultsMeta = document.getElementById("resultsMeta");
+				var requestStatus = document.getElementById("requestStatus");
+				var searchModeHint = document.getElementById("searchModeHint");
+				var apiLoadingScreen = document.getElementById("apiLoadingScreen");
+				var apiLoadingText = document.getElementById("apiLoadingText");
+
+				function setApiLoading(isLoading, message) {
+					if (message && apiLoadingText) {
+						apiLoadingText.textContent = message;
+					}
+					if (!apiLoadingScreen) {
+						return;
+					}
+					if (isLoading) {
+						apiLoadingScreen.classList.add("is-visible");
+						apiLoadingScreen.setAttribute("aria-hidden", "false");
+					} else {
+						apiLoadingScreen.classList.remove("is-visible");
+						apiLoadingScreen.setAttribute("aria-hidden", "true");
+					}
+				}
+
+				function setStatus(type, message) {
+					if (!requestStatus) {
+						return;
+					}
+					requestStatus.className = "status-message " + type;
+					requestStatus.textContent = message;
+					requestStatus.style.display = message ? "block" : "none";
+				}
+
+				function getCurrentTarget() {
+					return targetToggle && targetToggle.checked ? "folder" : "de";
+				}
+
+				function updateModeHint() {
+					if (!searchModeHint) {
+						return;
+					}
+					if (getCurrentTarget() === "folder") {
+						searchModeHint.textContent = "Per le Folder usa nome o ID. Il filtro locale resta sempre sui record gi\u00e0 caricati.";
+					} else {
+						searchModeHint.textContent = "Per le Data Extension usa nome o CustomerKey. Il filtro locale resta sempre sui record gi\u00e0 caricati.";
+					}
+				}
+
+				function formatNumber(value) {
+					var numeric = parseInt(value, 10);
+					if (isNaN(numeric)) {
+						return String(value);
+					}
+					return numeric.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+				}
+
+				function safeValue(value) {
+					if (value === null || value === undefined || value === "") {
+						return "N/A";
+					}
+					return String(value);
+				}
+
+				function getFilterValue() {
+					return String(resultFilterInput && resultFilterInput.value ? resultFilterInput.value : "").trim().toLowerCase();
+				}
+
+				function shortenReqId(reqID) {
+					if (!reqID) {
+						return "-";
+					}
+					if (reqID.length <= 12) {
+						return reqID;
+					}
+					return reqID.slice(0, 8) + "...";
+				}
+
+				function applyFilter() {
+					var filterValue = getFilterValue();
+					if (!filterValue) {
+						state.filteredRecords = state.records.slice();
+					} else {
+						state.filteredRecords = state.records.filter(function(record) {
+							var haystack = [record.Name, record.CustomerKey, record.ClientID, record.ID]
+								.join(" ")
+								.toLowerCase();
+							return haystack.indexOf(filterValue) !== -1;
+						});
+					}
+
+					var totalPages = getTotalPages();
+					if (state.currentPage > totalPages) {
+						state.currentPage = totalPages;
+					}
+					if (state.currentPage < 1) {
+						state.currentPage = 1;
+					}
+					render();
+				}
+
+				function getTotalPages() {
+					var total = Math.ceil(state.filteredRecords.length / state.pageSize);
+					return total > 0 ? total : 1;
+				}
+
+				function getPageItems() {
+					var start = (state.currentPage - 1) * state.pageSize;
+					var end = start + state.pageSize;
+					return state.filteredRecords.slice(start, end);
+				}
+
+				function clearChildren(node) {
+					while (node && node.firstChild) {
+						node.removeChild(node.firstChild);
+					}
+				}
+
+				function createMetaBlock(label, value) {
+					var wrap = document.createElement("div");
+					wrap.className = "result-meta-block";
+
+					var metaLabel = document.createElement("div");
+					metaLabel.className = "result-meta-label";
+					metaLabel.textContent = label;
+
+					var metaValue = document.createElement("div");
+					metaValue.className = "result-meta-value";
+					metaValue.textContent = safeValue(value);
+
+					wrap.appendChild(metaLabel);
+					wrap.appendChild(metaValue);
+					return wrap;
+				}
+
+				function renderCards() {
+					clearChildren(resultsGrid);
+
+					var pageItems = getPageItems();
+					if (!pageItems.length) {
+						return;
+					}
+
+					var offset = (state.currentPage - 1) * state.pageSize;
+					for (var i = 0; i < pageItems.length; i++) {
+						var item = pageItems[i] || {};
+						var card = document.createElement("article");
+						card.className = "result-card";
+
+						var head = document.createElement("div");
+						head.className = "result-card-head";
+
+						var title = document.createElement("div");
+						title.className = "result-card-title";
+						title.textContent = safeValue(item.Name);
+
+						var badge = document.createElement("span");
+						badge.className = "target-badge";
+						badge.textContent = state.currentTarget === "folder" ? "Folder" : "DE";
+
+						head.appendChild(title);
+						head.appendChild(badge);
+
+						var metaStack = document.createElement("div");
+						metaStack.className = "result-meta-stack";
+						metaStack.appendChild(createMetaBlock("CustomerKey", item.CustomerKey));
+						metaStack.appendChild(createMetaBlock("ClientID", item.ClientID));
+
+						if (item.ID !== undefined) {
+							metaStack.appendChild(createMetaBlock("ID", item.ID));
+						}
+
+						var index = document.createElement("div");
+						index.className = "result-card-index";
+						index.textContent = "Record #" + formatNumber(offset + i + 1);
+
+						card.appendChild(head);
+						card.appendChild(metaStack);
+						card.appendChild(index);
+						resultsGrid.appendChild(card);
+					}
+				}
+
+				function updateSummary() {
+					loadedCount.textContent = formatNumber(state.records.length);
+					activeTargetLabel.textContent = state.currentTarget === "folder" ? "Folder" : "DE";
+					reqIdShort.textContent = shortenReqId(state.reqID);
+					reqIdFull.textContent = state.reqID ? state.reqID : "Nessun batch successivo disponibile.";
+				}
+
+				function updatePagination() {
+					var totalFiltered = state.filteredRecords.length;
+					var totalPages = getTotalPages();
+					var start = totalFiltered === 0 ? 0 : ((state.currentPage - 1) * state.pageSize) + 1;
+					var end = Math.min(state.currentPage * state.pageSize, totalFiltered);
+
+					if (totalFiltered === 0) {
+						paginationCard.style.display = state.reqID ? "block" : "none";
+						paginationInfo.innerHTML = "Pagina <span>0</span>";
+						prevPageBtn.disabled = true;
+						nextPageBtn.disabled = true;
+					} else {
+						paginationCard.style.display = "block";
+						paginationInfo.innerHTML = "Pagina <span>" + formatNumber(state.currentPage) + "</span> di <span>" + formatNumber(totalPages) + "</span> · record <span>" + formatNumber(start) + " - " + formatNumber(end) + "</span> su <span>" + formatNumber(totalFiltered) + "</span>";
+						prevPageBtn.disabled = state.currentPage <= 1;
+						nextPageBtn.disabled = state.currentPage >= totalPages;
+					}
+
+					if (state.reqID) {
+						loadMoreRow.style.display = "flex";
+						loadMoreInfo.innerHTML = "reqID disponibile: <span>" + state.reqID + "</span>";
+					} else {
+						loadMoreRow.style.display = "none";
+					}
+				}
+
+				function updateMeta() {
+					var filterValue = getFilterValue();
+					if (!state.records.length) {
+						resultsMeta.textContent = "Nessun risultato caricato.";
+						return;
+					}
+
+					var text = formatNumber(state.records.length) + " record in memoria";
+					if (filterValue) {
+						text += " · " + formatNumber(state.filteredRecords.length) + " visibili dopo il filtro";
+					}
+					text += " · ultimo batch ricevuto: " + formatNumber(state.lastResponseCount);
+					resultsMeta.textContent = text;
+				}
+
+				function render() {
+					updateSummary();
+					updateMeta();
+					renderCards();
+					updatePagination();
+
+					var hasVisibleItems = state.filteredRecords.length > 0;
+					emptyState.style.display = hasVisibleItems ? "none" : "block";
+					resultsGrid.style.display = hasVisibleItems ? "grid" : "none";
+
+					if (!hasVisibleItems && !state.reqID) {
+						paginationCard.style.display = "none";
+					}
+				}
+
+				function normalizeResponse(payload) {
+					var response = payload || {};
+					if (!response.Result || Object.prototype.toString.call(response.Result) !== "[object Array]") {
+						response.Result = [];
+					}
+					return response;
+				}
+
+				function executeRequest(payload, mode) {
+					var requestMode = mode || "replace";
+					var loadingMessage = requestMode === "append" ? "Recupero nuovo batch in corso..." : "Chiamata API in corso...";
+
+					setApiLoading(true, loadingMessage);
+					setStatus("info", requestMode === "append" ? "Recupero del batch successivo in corso." : "Ricerca in corso.");
+
+					return fetch("/zwon2bxpzt0", {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify(payload)
+					})
+						.then(function(response) {
+							if (!response.ok) {
+								throw new Error("HTTP " + response.status);
+							}
+							return response.json();
+						})
+						.then(function(data) {
+							var parsed = normalizeResponse(data);
+							var incoming = parsed.Result;
+
+							if (requestMode === "append") {
+								if (incoming.length > 0) {
+									state.records = state.records.concat(incoming);
+								}
+							} else {
+								state.records = incoming.slice();
+								state.currentPage = 1;
+							}
+
+							state.reqID = parsed.reqID ? String(parsed.reqID) : "";
+							state.lastResponseCount = incoming.length;
+
+							applyFilter();
+
+							if (requestMode === "append") {
+								if (incoming.length > 0) {
+									setStatus("success", "Batch aggiuntivo ricevuto: " + formatNumber(incoming.length) + " record concatenati al dataset in memoria.");
+								} else if (state.reqID) {
+									setStatus("info", "La risposta non contiene nuovi record, ma il reqID \u00e8 ancora disponibile per ulteriori richieste.");
+								} else {
+									setStatus("info", "Nessun nuovo record ricevuto e nessun reqID disponibile.");
+								}
+							} else {
+								setStatus("success", "Ricerca completata: " + formatNumber(incoming.length) + " record caricati.");
+							}
+						})
+						.catch(function(error) {
+							setStatus("error", "Errore durante la chiamata API: " + (error && error.message ? error.message : "risposta non valida"));
+						})
+						.finally(function() {
+							setApiLoading(false);
+						});
+				}
+
+				function runDefaultSearch() {
+					state.currentTarget = DEFAULT_SEARCH.target;
+					state.currentSeed = DEFAULT_SEARCH.s;
+					searchSeedInput.value = DEFAULT_SEARCH.s;
+					if (targetToggle) {
+						targetToggle.checked = false;
+					}
+					updateModeHint();
+					return executeRequest({
+						s: DEFAULT_SEARCH.s,
+						target: DEFAULT_SEARCH.target
+					}, "replace");
+				}
+
+				searchForm.addEventListener("submit", function(event) {
+					event.preventDefault();
+					var seed = String(searchSeedInput.value || "").trim();
+					var target = getCurrentTarget();
+
+					if (!seed) {
+						setStatus("error", "Inserisci un valore prima di eseguire la ricerca.");
+						searchSeedInput.focus();
+						return;
+					}
+
+					state.currentTarget = target;
+					state.currentSeed = seed;
+					executeRequest({
+						s: seed,
+						target: target
+					}, "replace");
+				});
+
+				defaultSearchBtn.addEventListener("click", function() {
+					runDefaultSearch();
+				});
+
+				if (targetToggle) {
+					targetToggle.addEventListener("change", updateModeHint);
+				}
+
+				resultFilterInput.addEventListener("input", function() {
+					state.currentPage = 1;
+					applyFilter();
+				});
+
+				prevPageBtn.addEventListener("click", function() {
+					if (state.currentPage <= 1) {
+						return;
+					}
 					state.currentPage -= 1;
 					render();
-				}
-			});
+					window.scrollTo({ top: 0, behavior: "smooth" });
+				});
 
-			elements.nextBtn.addEventListener("click", function () {
-				var totalPages = getTotalPages();
-				if (state.currentPage < totalPages) {
+				nextPageBtn.addEventListener("click", function() {
+					var totalPages = getTotalPages();
+					if (state.currentPage >= totalPages) {
+						return;
+					}
 					state.currentPage += 1;
 					render();
-				}
-			});
+					window.scrollTo({ top: 0, behavior: "smooth" });
+				});
 
-			render();
-			fetchData();
-		})();
-	</script>
-</body>
+				loadMoreBtn.addEventListener("click", function() {
+					if (!state.reqID) {
+						return;
+					}
+
+					executeRequest({
+						target: state.currentTarget,
+						reqID: state.reqID
+					}, "append");
+				});
+
+				updateModeHint();
+				applyFilter();
+				runDefaultSearch();
+			})();
+		</script>
+	</body>
 </html>
