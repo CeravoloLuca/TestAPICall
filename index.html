@@ -429,30 +429,10 @@
 				};
 			}
 
-			async function postAsFormUrlEncoded() {
-				var body = "s=" + encodeURIComponent(PAYLOAD.s) + "&target=" + encodeURIComponent(PAYLOAD.target);
+			async function callEndpoint() {
+				// Richiesta allineata a Postman: body raw JSON, senza header custom.
 				var response = await fetch(ENDPOINT, {
 					method: "POST",
-					headers: {
-						"Content-Type": "application/x-www-form-urlencoded"
-					},
-					body: body,
-					cache: "no-store"
-				});
-
-				if (!response.ok) {
-					throw new Error("HTTP " + response.status + " - " + response.statusText);
-				}
-
-				return response.json();
-			}
-
-			async function postAsJson() {
-				var response = await fetch(ENDPOINT, {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json"
-					},
 					body: JSON.stringify(PAYLOAD),
 					cache: "no-store"
 				});
@@ -462,24 +442,6 @@
 				}
 
 				return response.json();
-			}
-
-			async function callEndpoint() {
-				var errors = [];
-
-				try {
-					return await postAsFormUrlEncoded();
-				} catch (err1) {
-					errors.push("form-urlencoded: " + (err1 && err1.message ? err1.message : String(err1)));
-				}
-
-				try {
-					return await postAsJson();
-				} catch (err2) {
-					errors.push("json: " + (err2 && err2.message ? err2.message : String(err2)));
-				}
-
-				throw new Error(errors.join(" | "));
 			}
 
 			async function fetchData() {
@@ -506,6 +468,9 @@
 					state.currentPage = 1;
 					render();
 					var baseMessage = "Errore nella chiamata API: " + (error && error.message ? error.message : "errore sconosciuto");
+					if (error && error.message && error.message.indexOf("Failed to fetch") !== -1) {
+						baseMessage += " | Postman non applica CORS, il browser si. Se da browser continua a fallire, l'endpoint deve abilitare Access-Control-Allow-Origin oppure va usato un proxy server-side.";
+					}
 					if (location.protocol === "file:") {
 						baseMessage += " | Possibile blocco CORS da file locale (file://). Apri questa pagina da un server HTTP (es. localhost).";
 					}
