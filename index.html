@@ -429,24 +429,65 @@
 				};
 			}
 
+			async function postAsFormUrlEncoded() {
+				var body = "s=" + encodeURIComponent(PAYLOAD.s) + "&target=" + encodeURIComponent(PAYLOAD.target);
+				var response = await fetch(ENDPOINT, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/x-www-form-urlencoded"
+					},
+					body: body,
+					cache: "no-store"
+				});
+
+				if (!response.ok) {
+					throw new Error("HTTP " + response.status + " - " + response.statusText);
+				}
+
+				return response.json();
+			}
+
+			async function postAsJson() {
+				var response = await fetch(ENDPOINT, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify(PAYLOAD),
+					cache: "no-store"
+				});
+
+				if (!response.ok) {
+					throw new Error("HTTP " + response.status + " - " + response.statusText);
+				}
+
+				return response.json();
+			}
+
+			async function callEndpoint() {
+				var errors = [];
+
+				try {
+					return await postAsFormUrlEncoded();
+				} catch (err1) {
+					errors.push("form-urlencoded: " + (err1 && err1.message ? err1.message : String(err1)));
+				}
+
+				try {
+					return await postAsJson();
+				} catch (err2) {
+					errors.push("json: " + (err2 && err2.message ? err2.message : String(err2)));
+				}
+
+				throw new Error(errors.join(" | "));
+			}
+
 			async function fetchData() {
 				clearError();
 				setLoading(true);
 
 				try {
-					var response = await fetch(ENDPOINT, {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/json"
-						},
-						body: JSON.stringify(PAYLOAD)
-					});
-
-					if (!response.ok) {
-						throw new Error("HTTP " + response.status + " - " + response.statusText);
-					}
-
-					var json = await response.json();
+					var json = await callEndpoint();
 					var normalized = normalizeResponse(json);
 
 					// Manteniamo il payload completo in memoria locale per filtri e pagine client-side.
@@ -464,7 +505,11 @@
 					state.totalCount = 0;
 					state.currentPage = 1;
 					render();
-					showError("Errore nella chiamata API: " + (error && error.message ? error.message : "errore sconosciuto"));
+					var baseMessage = "Errore nella chiamata API: " + (error && error.message ? error.message : "errore sconosciuto");
+					if (location.protocol === "file:") {
+						baseMessage += " | Possibile blocco CORS da file locale (file://). Apri questa pagina da un server HTTP (es. localhost).";
+					}
+					showError(baseMessage);
 				} finally {
 					setLoading(false);
 				}
